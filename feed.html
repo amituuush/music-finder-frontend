@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed — Soundscout</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .feed-page-header {
+      margin-bottom: 32px;
+    }
+    .feed-page-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 6px;
+    }
+    .feed-page-sub {
+      font-size: 14px;
+      color: var(--text-3);
+    }
+
+    .feed-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+    .feed-tab {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-3);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .feed-tab:hover { color: var(--text-2); }
+    .feed-tab.active {
+      color: var(--mint);
+      border-bottom-color: var(--mint);
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feed-section { margin-bottom: 48px; }
+
+    .new-releases-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 800px) { .new-releases-row { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 500px) { .new-releases-row { grid-template-columns: 1fr; } }
+
+    .artist-spotlight {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      padding: 20px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: all var(--transition);
+    }
+    .artist-spotlight:hover {
+      border-color: var(--border-mid);
+      background: var(--bg-card-alt);
+    }
+    .spotlight-info { flex: 1; }
+    .spotlight-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--sage);
+      margin-bottom: 6px;
+    }
+    .spotlight-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .spotlight-sub {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 12px;
+    }
+
+    .refresh-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--teal);
+      cursor: pointer;
+      transition: color var(--transition);
+      margin-top: -4px;
+    }
+    .refresh-btn:hover { color: var(--mint); }
+
+    .editorial-banner {
+      background: linear-gradient(135deg, rgba(134,157,122,0.12) 0%, rgba(167,205,189,0.08) 100%);
+      border: 1px solid rgba(134,157,122,0.2);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .editorial-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-sm);
+      background: rgba(134,157,122,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .editorial-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .editorial-sub {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .mood-chips-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .mood-chip {
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--bg-card);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .mood-chip:hover, .mood-chip.active {
+      background: rgba(187,225,195,0.1);
+      color: var(--mint);
+      border-color: var(--border-accent);
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-container"></div>
+
+  <main class="main-content">
+
+    <!-- Header -->
+    <div class="feed-page-header">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <h1 class="feed-page-title">For You</h1>
+          <p class="feed-page-sub">Personalized picks based on your listening history · Updated daily</p>
+        </div>
+        <button class="refresh-btn" id="refresh-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="feed-tabs">
+      <div class="feed-tab active" data-tab="for-you">For You</div>
+      <div class="feed-tab" data-tab="trending">Trending</div>
+      <div class="feed-tab" data-tab="new-releases">New Releases</div>
+      <div class="feed-tab" data-tab="editorial">Editorial</div>
+    </div>
+
+    <!-- Mood Filter -->
+    <div class="mood-chips-row" id="mood-chips">
+      <button class="mood-chip active" data-mood="all">All Moods</button>
+      <button class="mood-chip" data-mood="melancholic">Melancholic</button>
+      <button class="mood-chip" data-mood="chill">Chill</button>
+      <button class="mood-chip" data-mood="energetic">Energetic</button>
+      <button class="mood-chip" data-mood="late night">Late Night</button>
+      <button class="mood-chip" data-mood="hopeful">Hopeful</button>
+      <button class="mood-chip" data-mood="romantic">Romantic</button>
+    </div>
+
+    <!-- Editorial Banner -->
+    <div class="editorial-banner">
+      <div class="editorial-icon">✦</div>
+      <div>
+        <div class="editorial-title">This Week in Sound — April 2026</div>
+        <div class="editorial-sub">Our editors curated the 10 tracks you need to hear right now.</div>
+      </div>
+      <a href="results.html?q=editorial" class="btn btn-ghost btn-sm" style="margin-left:auto;flex-shrink:0">Read →</a>
+    </div>
+
+    <!-- Main Feed -->
+    <div class="feed-section">
+      <div class="section-header">
+        <h2 class="section-title">Picked for You</h2>
+        <span class="refresh-btn" style="font-size:12px;margin-top:0">Based on your taste profile</span>
+      </div>
+      <div class="feed-list" id="main-feed"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Artist Spotlight -->
+    <div class="feed-section">
+      <div class="section-header">
+        <h2 class="section-title">Artist Spotlight</h2>
+        <span class="badge badge-editorial">Featured</span>
+      </div>
+      <div id="artist-spotlight"></div>
+    </div>
+
+    <!-- New Releases Section -->
+    <div class="feed-section">
+      <div class="section-header">
+        <h2 class="section-title">New Releases</h2>
+        <a href="results.html?q=new" class="section-link">See all →</a>
+      </div>
+      <div class="new-releases-row" id="new-releases-grid"></div>
+    </div>
+
+    <!-- Rising Artists Section -->
+    <div class="feed-section">
+      <div class="section-header">
+        <h2 class="section-title">Rising Artists</h2>
+      </div>
+      <div class="scroll-row" id="rising-artists"></div>
+    </div>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let activeMood = 'all';
+
+    function buildMainFeed() {
+      const list = document.getElementById('main-feed');
+      let items = FEED_ITEMS;
+
+      if (activeMood !== 'all') {
+        items = items.filter(item => {
+          const song = getSong(item.songId);
+          return song && song.mood.some(m => m.toLowerCase().includes(activeMood.toLowerCase()));
+        });
+      }
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">♪</div><div class="empty-state-text">No tracks found for this mood.</div></div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => renderFeedItem(item)).join('');
+    }
+
+    function buildArtistSpotlight() {
+      const artist = ARTISTS[2]; // Sable & Vox
+      const tracks = artist.topTracks.map(id => getSong(id)).filter(Boolean);
+
+      document.getElementById('artist-spotlight').innerHTML = `
+        <a href="artist.html?id=${artist.id}" class="artist-spotlight" style="text-decoration:none">
+          <div class="artist-avatar" style="background:${artist.avatarBg};width:80px;height:80px;font-size:24px;flex-shrink:0">
+            ${artist.initials}
+          </div>
+          <div class="spotlight-info">
+            <div class="spotlight-label">Artist of the Week</div>
+            <div class="spotlight-name">${artist.name}</div>
+            <div class="spotlight-sub">${artist.genre} · ${artist.monthlyListeners} monthly listeners</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${artist.tags.map(t => `<span class="tag" style="font-size:11px">${t}</span>`).join('')}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+            ${tracks.slice(0, 2).map(s => `
+              <div style="font-size:13px;color:var(--text-2);display:flex;align-items:center;gap:8px">
+                <div style="width:32px;height:32px;border-radius:6px;flex-shrink:0;background:${s.coverGradient}"></div>
+                <div>
+                  <div style="font-size:13px;font-weight:500;color:var(--text-1)">${s.title}</div>
+                  <div style="font-size:12px;color:var(--text-3)">${s.duration}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </a>`;
+    }
+
+    function buildNewReleases() {
+      const songs = SONGS.slice(-3);
+      document.getElementById('new-releases-grid').innerHTML = songs.map(s => renderSongCard(s)).join('');
+    }
+
+    function buildRisingArtists() {
+      const order = ['mirela-costa', 'dax-holloway', 'marcello-ferreira', 'aroha-ngata', 'sable-vox'];
+      const artists = order.map(id => getArtist(id)).filter(Boolean);
+      document.getElementById('rising-artists').innerHTML = artists.map(a => renderArtistCardSm(a)).join('');
+    }
+
+    // Tabs
+    document.querySelectorAll('.feed-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.feed-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        // All tabs show same content in this static demo
+        buildMainFeed();
+      });
+    });
+
+    // Mood chips
+    document.getElementById('mood-chips').addEventListener('click', e => {
+      const chip = e.target.closest('.mood-chip');
+      if (!chip) return;
+      activeMood = chip.dataset.mood;
+      document.querySelectorAll('.mood-chip').forEach(c => c.classList.toggle('active', c === chip));
+      buildMainFeed();
+    });
+
+    // Refresh
+    document.getElementById('refresh-btn').addEventListener('click', function() {
+      this.style.opacity = '0.5';
+      const shuffled = [...FEED_ITEMS].sort(() => Math.random() - 0.5);
+      FEED_ITEMS.splice(0, FEED_ITEMS.length, ...shuffled);
+      buildMainFeed();
+      setTimeout(() => { this.style.opacity = '1'; }, 500);
+    });
+
+    buildMainFeed();
+    buildArtistSpotlight();
+    buildNewReleases();
+    buildRisingArtists();
+  </script>
+</body>
+</html>

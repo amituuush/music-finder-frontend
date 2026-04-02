@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collections — Soundscout</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .collections-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .collections-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+    .collections-sub {
+      font-size: 14px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      width: 100%;
+      max-width: 440px;
+      margin: 20px;
+      transform: translateY(20px);
+      transition: transform var(--transition);
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-1);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color var(--transition);
+    }
+    .modal-input:focus { border-color: var(--mint); }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .collection-detail-panel {
+      position: fixed;
+      right: -480px;
+      top: 0; bottom: 0;
+      width: 460px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      z-index: 150;
+      transition: right 0.3s cubic-bezier(0.4,0,0.2,1);
+      overflow-y: auto;
+      padding: 28px;
+    }
+    .collection-detail-panel.open { right: 0; }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .panel-close {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-2);
+      transition: all var(--transition);
+    }
+    .panel-close:hover { background: var(--bg-hover); color: var(--text-1); }
+
+    .panel-cover-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 2/1;
+      margin-bottom: 20px;
+    }
+    .panel-cover-cell { width: 100%; height: 100%; }
+
+    .panel-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+    .panel-desc {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-bottom: 20px;
+    }
+    .panel-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .panel-tracks-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      margin-bottom: 10px;
+    }
+
+    .collection-card-wrap { cursor: pointer; }
+
+    /* Mosaic header */
+    .page-mosaic {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      height: 180px;
+      margin-bottom: 36px;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+    }
+    .page-mosaic-cell { width: 100%; height: 100%; }
+    .page-mosaic-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, var(--bg-base) 0%, transparent 40%, transparent 60%, var(--bg-base) 100%),
+                  linear-gradient(to bottom, transparent 20%, var(--bg-base) 100%);
+    }
+    .page-mosaic-text {
+      position: absolute;
+      bottom: 20px; left: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-container"></div>
+
+  <main class="main-content">
+
+    <!-- Mosaic Header -->
+    <div class="page-mosaic" id="page-mosaic">
+      <!-- Cells added by JS -->
+      <div class="page-mosaic-overlay"></div>
+      <div class="page-mosaic-text">
+        <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.04em">Your Collections</h1>
+        <p style="font-size:13px;color:var(--text-3);margin-top:4px">4 playlists · 94 songs total</p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+      <div style="font-size:13px;color:var(--text-3)">Sorted by last updated</div>
+      <button class="btn btn-primary" id="new-collection-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Collection
+      </button>
+    </div>
+
+    <!-- Collections Grid -->
+    <div class="grid-2" id="collections-grid" style="gap:24px"></div>
+
+    <!-- Divider -->
+    <div class="divider"></div>
+
+    <!-- Discover More -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Recently Saved Tracks</h2>
+        <a href="results.html?q=saved" class="section-link">See library →</a>
+      </div>
+      <div class="grid-3" id="saved-tracks"></div>
+    </div>
+
+  </main>
+
+  <!-- Collection Detail Panel -->
+  <div class="collection-detail-panel" id="detail-panel">
+    <div class="panel-header">
+      <span class="panel-tracks-label" style="margin-bottom:0">Collection Details</span>
+      <button class="panel-close" id="panel-close">×</button>
+    </div>
+    <div id="panel-content"></div>
+  </div>
+  <div class="modal-overlay" id="panel-backdrop"></div>
+
+  <!-- New Collection Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-title">New Collection</div>
+      <input class="modal-input" id="modal-name" placeholder="Collection name" maxlength="60">
+      <input class="modal-input" id="modal-desc" placeholder="Description (optional)" maxlength="120">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px" id="modal-genre-chips"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+        <button class="btn btn-primary" id="modal-create">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // ── Build mosaic header ──────────────────────────────────────────────────
+    const mosaicGradients = COLLECTIONS.flatMap(c => c.coverGradients);
+    const mosaicEl = document.getElementById('page-mosaic');
+    mosaicGradients.forEach(g => {
+      const cell = document.createElement('div');
+      cell.className = 'page-mosaic-cell';
+      cell.style.background = g;
+      mosaicEl.insertBefore(cell, mosaicEl.querySelector('.page-mosaic-overlay'));
+    });
+
+    // ── Collections Grid ──────────────────────────────────────────────────────
+    function buildCollections() {
+      const grid = document.getElementById('collections-grid');
+      grid.innerHTML = COLLECTIONS.map(col => `
+        <div class="collection-card-wrap" data-id="${col.id}">
+          ${renderCollectionCard(col)}
+        </div>`).join('');
+    }
+
+    // ── Detail Panel ──────────────────────────────────────────────────────────
+    function openPanel(colId) {
+      const col = COLLECTIONS.find(c => c.id === colId);
+      if (!col) return;
+
+      const tracks = col.tracks.map(id => getSong(id)).filter(Boolean);
+
+      const cells = col.coverGradients.map(g =>
+        `<div class="panel-cover-cell" style="background:${g}"></div>`
+      ).join('');
+
+      document.getElementById('panel-content').innerHTML = `
+        <div class="panel-cover-grid">${cells}</div>
+        <div class="panel-name">${col.name}</div>
+        <div class="panel-desc">${col.description}</div>
+        <div class="panel-meta">${col.trackCount} songs · ${col.duration} · Updated ${col.lastUpdated}</div>
+        <div class="panel-actions">
+          <button class="btn btn-primary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            Play
+          </button>
+          <button class="btn btn-secondary btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            Export
+          </button>
+          <button class="btn btn-ghost btn-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+        </div>
+        <div class="panel-tracks-label">Tracks in this collection</div>
+        <div class="track-list">
+          ${tracks.map((s, i) => renderTrackItem(s, i)).join('')}
+        </div>
+        ${col.trackCount > tracks.length ? `
+          <div style="text-align:center;padding:12px;font-size:13px;color:var(--text-3);border-top:1px solid var(--border);margin-top:8px">
+            +${col.trackCount - tracks.length} more tracks
+          </div>` : ''}
+      `;
+
+      document.getElementById('detail-panel').classList.add('open');
+      document.getElementById('panel-backdrop').classList.add('open');
+    }
+
+    function closePanel() {
+      document.getElementById('detail-panel').classList.remove('open');
+      document.getElementById('panel-backdrop').classList.remove('open');
+    }
+
+    document.getElementById('panel-close').addEventListener('click', closePanel);
+    document.getElementById('panel-backdrop').addEventListener('click', closePanel);
+
+    document.getElementById('collections-grid').addEventListener('click', e => {
+      const wrap = e.target.closest('.collection-card-wrap');
+      if (wrap) openPanel(wrap.dataset.id);
+    });
+
+    // ── Saved Tracks ──────────────────────────────────────────────────────────
+    function buildSavedTracks() {
+      const saved = SONGS.filter(s => s.saved).slice(0, 3);
+      document.getElementById('saved-tracks').innerHTML = saved.map(s => renderSongCard(s)).join('');
+    }
+
+    // ── New Collection Modal ──────────────────────────────────────────────────
+    const GENRE_OPTIONS = ['Indie Folk', 'Dream Pop', 'Jazz', 'R&B', 'Alt Rock', 'Hip-Hop', 'Bossa Nova'];
+
+    document.getElementById('modal-genre-chips').innerHTML = GENRE_OPTIONS.map(g =>
+      `<button class="genre-chip btn-sm" style="font-size:12px" data-genre="${g}">${g}</button>`
+    ).join('');
+
+    document.getElementById('modal-genre-chips').addEventListener('click', e => {
+      const chip = e.target.closest('.genre-chip');
+      if (chip) chip.classList.toggle('active');
+    });
+
+    document.getElementById('new-collection-btn').addEventListener('click', () => {
+      document.getElementById('modal-overlay').classList.add('open');
+      setTimeout(() => document.getElementById('modal-name').focus(), 100);
+    });
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      document.getElementById('modal-name').value = '';
+      document.getElementById('modal-desc').value = '';
+    }
+
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('modal-overlay')) closeModal();
+    });
+
+    document.getElementById('modal-create').addEventListener('click', () => {
+      const name = document.getElementById('modal-name').value.trim();
+      if (!name) {
+        document.getElementById('modal-name').focus();
+        document.getElementById('modal-name').style.borderColor = '#e87f9e';
+        return;
+      }
+      const desc = document.getElementById('modal-desc').value.trim();
+      const newCol = {
+        id: name.toLowerCase().replace(/\s+/g, '-'),
+        name,
+        description: desc || 'A new collection.',
+        trackCount: 0,
+        duration: '0m',
+        lastUpdated: 'Just now',
+        coverGradients: [
+          'linear-gradient(135deg, #2D5A4E, #1A3A2E)',
+          'linear-gradient(135deg, #1A1A3E, #2D2B5E)',
+          'linear-gradient(135deg, #3D2B1F, #5C3D28)',
+          'linear-gradient(135deg, #3D1A2E, #6B2D4E)'
+        ],
+        tracks: []
+      };
+      COLLECTIONS.unshift(newCol);
+      buildCollections();
+      closeModal();
+    });
+
+    buildCollections();
+    buildSavedTracks();
+  </script>
+</body>
+</html>

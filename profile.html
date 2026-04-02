@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — Soundscout</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .taste-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+    }
+
+    .taste-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .top-artists-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 700px) { .top-artists-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .top-artist-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+    .top-artist-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      background: var(--bg-card-alt);
+    }
+    .top-artist-rank {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      text-transform: uppercase;
+    }
+    .top-artist-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .top-artist-genre {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .recent-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+      cursor: pointer;
+    }
+    .recent-item:hover { background: var(--bg-card); }
+
+    .recent-cover {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-xs);
+      flex-shrink: 0;
+    }
+    .recent-info { flex: 1; min-width: 0; }
+    .recent-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-artist {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .recent-time {
+      font-size: 12px;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+
+    .profile-edit-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-mid);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .profile-edit-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+
+    .listening-heatmap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .heatmap-day {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: center;
+    }
+    .heatmap-label {
+      font-size: 10px;
+      color: var(--text-3);
+      text-align: center;
+    }
+    .heatmap-bar {
+      width: 100%;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      min-height: 4px;
+    }
+
+    .achievement-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .achievement {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex: 1;
+      min-width: 180px;
+    }
+    .achievement-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .achievement-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .achievement-desc {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .connected-services {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .service-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .service-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .service-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .service-name { font-size: 14px; font-weight: 500; }
+    .service-status { font-size: 12px; color: var(--text-3); }
+    .service-status.connected { color: var(--sage); }
+  </style>
+</head>
+<body>
+  <div id="nav-container"></div>
+
+  <main class="main-content">
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar" style="background:linear-gradient(135deg, #2D5A4E, #1A3A2E)">
+        AR
+      </div>
+      <div style="flex:1">
+        <div class="profile-name">Alex Rivera</div>
+        <div class="profile-username">@alexrivera · Member since March 2022</div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <div class="profile-stat-value" id="stat-saved">47</div>
+            <div class="profile-stat-label">Saved Songs</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value">4</div>
+            <div class="profile-stat-label">Playlists</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value">12</div>
+            <div class="profile-stat-label">Following</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value">7</div>
+            <div class="profile-stat-label">Genres</div>
+          </div>
+        </div>
+      </div>
+      <button class="profile-edit-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;margin-right:5px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit Profile
+      </button>
+    </div>
+
+    <!-- Two-column layout -->
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start">
+
+      <!-- Left column -->
+      <div>
+
+        <!-- Taste Summary / Genre Breakdown -->
+        <div class="section">
+          <div class="taste-card">
+            <div class="taste-title">Your Taste Profile</div>
+            <div class="genre-bars" id="genre-bars"></div>
+          </div>
+        </div>
+
+        <!-- Listening Stats -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">This Week</h2>
+            <span style="font-size:12px;color:var(--text-3)">Apr 1 – Apr 7, 2026</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-card-value">847</div>
+              <div class="stat-card-label">Minutes listened</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-value">23</div>
+              <div class="stat-card-label">New discoveries</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-value" style="color:var(--teal)">Thu</div>
+              <div class="stat-card-label">Most active day</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Heatmap -->
+        <div class="section">
+          <div class="taste-card">
+            <div class="taste-title" style="margin-bottom:4px">Daily Listening Activity</div>
+            <p style="font-size:12px;color:var(--text-3);margin-bottom:16px">Hours listened per day this week</p>
+            <div class="listening-heatmap" id="heatmap"></div>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">Achievements</h2>
+          </div>
+          <div class="achievement-row">
+            <div class="achievement">
+              <div class="achievement-icon" style="background:rgba(187,225,195,0.15)">🎵</div>
+              <div>
+                <div class="achievement-name">Eclectic Explorer</div>
+                <div class="achievement-desc">Saved songs across 5+ genres</div>
+              </div>
+            </div>
+            <div class="achievement">
+              <div class="achievement-icon" style="background:rgba(145,120,93,0.15)">🌍</div>
+              <div>
+                <div class="achievement-name">World Citizen</div>
+                <div class="achievement-desc">Discovered music from 7 countries</div>
+              </div>
+            </div>
+            <div class="achievement">
+              <div class="achievement-icon" style="background:rgba(167,205,189,0.15)">⭐</div>
+              <div>
+                <div class="achievement-name">Early Adopter</div>
+                <div class="achievement-desc">Member for 2+ years</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right column -->
+      <div>
+
+        <!-- Top Artists -->
+        <div class="section">
+          <div class="section-header" style="margin-bottom:14px">
+            <h2 class="section-title">Top Artists</h2>
+            <span style="font-size:12px;color:var(--text-3)">All time</span>
+          </div>
+          <div class="top-artists-grid" id="top-artists"></div>
+        </div>
+
+        <!-- Recently Played -->
+        <div class="section">
+          <div class="section-header" style="margin-bottom:10px">
+            <h2 class="section-title">Recently Played</h2>
+          </div>
+          <div class="recent-list" id="recently-played"></div>
+        </div>
+
+        <!-- Connected Services -->
+        <div class="section">
+          <div class="section-header" style="margin-bottom:14px">
+            <h2 class="section-title">Connected Services</h2>
+          </div>
+          <div class="connected-services">
+            <div class="service-row">
+              <div class="service-info">
+                <div class="service-dot" style="background:#1DB954"></div>
+                <div>
+                  <div class="service-name">Spotify</div>
+                  <div class="service-status connected">Connected</div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm">Manage</button>
+            </div>
+            <div class="service-row">
+              <div class="service-info">
+                <div class="service-dot" style="background:#FC3C44"></div>
+                <div>
+                  <div class="service-name">Apple Music</div>
+                  <div class="service-status connected">Connected</div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm">Manage</button>
+            </div>
+            <div class="service-row">
+              <div class="service-info">
+                <div class="service-dot" style="background:#6FE0E0"></div>
+                <div>
+                  <div class="service-name">Tidal</div>
+                  <div class="service-status">Not connected</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm">Connect</button>
+            </div>
+            <div class="service-row">
+              <div class="service-info">
+                <div class="service-dot" style="background:#4FA3C2"></div>
+                <div>
+                  <div class="service-name">Bandcamp</div>
+                  <div class="service-status">Not connected</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm">Connect</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Genre bars (with animation on load)
+    function buildGenreBars() {
+      const container = document.getElementById('genre-bars');
+      container.innerHTML = USER_PROFILE.topGenres.map(g => `
+        <div class="genre-bar-row">
+          <div class="genre-bar-name">${g.name}</div>
+          <div class="genre-bar-track">
+            <div class="genre-bar-fill" data-pct="${g.percentage}" style="width:0%;background:${g.color}"></div>
+          </div>
+          <div class="genre-bar-pct">${g.percentage}%</div>
+        </div>
+      `).join('');
+
+      // Animate bars after short delay
+      setTimeout(() => {
+        document.querySelectorAll('.genre-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+      }, 200);
+    }
+
+    // Top Artists
+    function buildTopArtists() {
+      const container = document.getElementById('top-artists');
+      const rankLabels = ['#1', '#2', '#3', '#4'];
+      const artists = USER_PROFILE.topArtists.map(id => getArtist(id)).filter(Boolean);
+      container.innerHTML = artists.map((a, i) => `
+        <a href="artist.html?id=${a.id}" class="top-artist-card">
+          <div class="top-artist-rank">${rankLabels[i] || ''}</div>
+          <div class="artist-avatar" style="background:${a.avatarBg};width:56px;height:56px;font-size:16px">
+            ${a.initials}
+          </div>
+          <div class="top-artist-name">${a.name}</div>
+          <div class="top-artist-genre">${a.genre}</div>
+        </a>
+      `).join('');
+    }
+
+    // Recently Played
+    const recentTimes = ['2 min ago', '18 min ago', '1 hr ago', '3 hrs ago', 'Yesterday'];
+    function buildRecentlyPlayed() {
+      const container = document.getElementById('recently-played');
+      const songs = USER_PROFILE.recentlyPlayed.map(id => getSong(id)).filter(Boolean);
+      container.innerHTML = songs.map((s, i) => `
+        <div class="recent-item">
+          <div class="recent-cover" style="background:${s.coverGradient}"></div>
+          <div class="recent-info">
+            <div class="recent-title">${s.title}</div>
+            <div class="recent-artist">${s.artist}</div>
+          </div>
+          <div class="recent-time">${recentTimes[i] || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    // Heatmap
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const HOURS = [1.2, 0.8, 1.5, 2.8, 1.9, 2.2, 1.0];
+    const MAX_H = Math.max(...HOURS);
+    function buildHeatmap() {
+      const container = document.getElementById('heatmap');
+      container.innerHTML = DAYS.map((day, i) => {
+        const pct = HOURS[i] / MAX_H;
+        const height = Math.round(pct * 60) + 8;
+        const opacity = 0.2 + pct * 0.8;
+        const isToday = day === 'Thu';
+        return `
+          <div class="heatmap-day">
+            <div class="heatmap-bar" style="height:${height}px;background:var(--mint);opacity:${opacity};${isToday ? 'box-shadow:0 0 8px rgba(187,225,195,0.4)' : ''}"></div>
+            <div class="heatmap-label" style="${isToday ? 'color:var(--mint);font-weight:700' : ''}">${day}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // Update saved count dynamically
+    document.getElementById('stat-saved').textContent = SONGS.filter(s => s.saved).length;
+
+    buildGenreBars();
+    buildTopArtists();
+    buildRecentlyPlayed();
+    buildHeatmap();
+
+    // Responsive layout fix for mobile
+    if (window.innerWidth < 900) {
+      document.querySelector('.main-content > div[style*="grid-template-columns"]').style.gridTemplateColumns = '1fr';
+    }
+  </script>
+</body>
+</html>

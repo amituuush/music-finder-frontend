@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soundscout — Discover Music That Moves You</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .trending-section { margin-top: 52px; }
+    .hero-wave {
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--bg-base));
+      pointer-events: none;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .explore-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      margin: 28px 0 10px;
+    }
+    .trending-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-3);
+      position: absolute;
+      top: 10px; left: 10px;
+      letter-spacing: 0.06em;
+    }
+    .new-releases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 1100px) { .new-releases-grid { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 760px) { .new-releases-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 480px) { .new-releases-grid { grid-template-columns: 1fr; } }
+
+    .search-tips {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .search-tip {
+      font-size: 12px;
+      color: var(--text-3);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .search-tip:hover {
+      color: var(--mint);
+      border-color: var(--border-accent);
+      background: rgba(187,225,195,0.06);
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-container"></div>
+
+  <main class="main-content">
+
+    <!-- Hero Search -->
+    <section class="search-hero">
+      <div class="search-eyebrow">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        2,400+ tracks indexed across 6 platforms
+      </div>
+      <h1 class="search-headline">Discover music<br>that moves you.</h1>
+      <p class="search-subhead">
+        Describe a feeling, a scene, or a sound. Soundscout finds the perfect track across every platform you already use.
+      </p>
+
+      <form class="search-input-wrap" id="search-form" action="results.html" method="get">
+        <span class="search-input-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input
+          type="text"
+          name="q"
+          class="search-input"
+          id="main-search"
+          placeholder="e.g. late night drive, melancholy jazz, euphoric summer..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button type="submit" class="search-submit-btn">Search</button>
+      </form>
+
+      <div class="search-tips" id="search-tips">
+        <span class="search-tip" data-query="melancholic indie folk">melancholic indie folk</span>
+        <span class="search-tip" data-query="late night jazz piano">late night jazz</span>
+        <span class="search-tip" data-query="dreamy shoegaze">dreamy shoegaze</span>
+        <span class="search-tip" data-query="anthemic alt rock">anthemic alt rock</span>
+        <span class="search-tip" data-query="bossa nova chill">bossa nova chill</span>
+        <span class="search-tip" data-query="r&b soul smooth">smooth R&B</span>
+      </div>
+
+      <p class="explore-label">Explore by genre</p>
+      <div class="tag-row" id="genre-chips"></div>
+    </section>
+
+    <!-- Trending Now -->
+    <section class="trending-section">
+      <div class="section-header">
+        <h2 class="section-title">Trending Now</h2>
+        <a href="results.html?q=trending" class="section-link">See all →</a>
+      </div>
+      <div class="scroll-row" id="trending-row"></div>
+    </section>
+
+    <!-- Featured Artists -->
+    <section style="margin-top:48px">
+      <div class="section-header">
+        <h2 class="section-title">Featured Artists</h2>
+        <a href="results.html?q=artists" class="section-link">Browse all →</a>
+      </div>
+      <div class="scroll-row" id="featured-artists"></div>
+    </section>
+
+    <!-- New to Soundscout -->
+    <section style="margin-top:48px">
+      <div class="section-header">
+        <h2 class="section-title">New to Soundscout</h2>
+        <span class="badge badge-new" style="font-size:11px">Just Added</span>
+      </div>
+      <div class="new-releases-grid" id="new-releases"></div>
+    </section>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const GENRES = [
+      'Indie Folk', 'Dream Pop', 'Jazz', 'R&B', 'Alt Rock',
+      'Hip-Hop', 'Bossa Nova', 'Shoegaze', 'Neo-Soul', 'Ambient'
+    ];
+
+    function buildGenreChips() {
+      const row = document.getElementById('genre-chips');
+      row.innerHTML = GENRES.map(g =>
+        `<button class="genre-chip" data-genre="${g}">${g}</button>`
+      ).join('');
+
+      row.addEventListener('click', e => {
+        const chip = e.target.closest('.genre-chip');
+        if (!chip) return;
+        location.href = `results.html?q=${encodeURIComponent(chip.dataset.genre)}`;
+      });
+    }
+
+    function buildTrending() {
+      const row = document.getElementById('trending-row');
+      row.innerHTML = SONGS.slice(0, 8).map((song, i) => `
+        <div class="trending-card" onclick="location.href='results.html?q=${encodeURIComponent(song.title)}'">
+          <div class="trending-cover" style="background:${song.coverGradient}">
+            <span class="trending-num">#${i + 1}</span>
+            <span style="font-size:32px;opacity:0.15;position:relative;z-index:1">♪</span>
+          </div>
+          <div class="trending-info">
+            <div class="trending-title">${song.title}</div>
+            <div class="trending-artist">${song.artist}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildFeaturedArtists() {
+      const row = document.getElementById('featured-artists');
+      row.innerHTML = ARTISTS.map(a => renderArtistCardSm(a)).join('');
+    }
+
+    function buildNewReleases() {
+      const grid = document.getElementById('new-releases');
+      // Show last 4 songs as "new"
+      const newSongs = [...SONGS].reverse().slice(0, 4);
+      grid.innerHTML = newSongs.map(s => renderSongCard(s)).join('');
+    }
+
+    // Search tips
+    document.getElementById('search-tips').addEventListener('click', e => {
+      const tip = e.target.closest('.search-tip');
+      if (!tip) return;
+      document.getElementById('main-search').value = tip.dataset.query;
+      document.getElementById('search-form').submit();
+    });
+
+    buildGenreChips();
+    buildTrending();
+    buildFeaturedArtists();
+    buildNewReleases();
+  </script>
+</body>
+</html>

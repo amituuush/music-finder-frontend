@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artist — Soundscout</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 20px;
+      transition: color var(--transition);
+    }
+    .back-link:hover { color: var(--text-2); }
+
+    .artist-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 0;
+    }
+
+    .artist-bio-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 40px;
+    }
+    .artist-bio-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    .artist-bio-text {
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.75;
+    }
+
+    .top-tracks-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 40px;
+    }
+    .top-tracks-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .albums-section { margin-bottom: 40px; }
+
+    .similar-section { margin-bottom: 40px; }
+
+    .follow-count {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 6px;
+    }
+
+    .not-found {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-3);
+    }
+    .not-found-icon { font-size: 56px; opacity: 0.15; margin-bottom: 16px; }
+    .not-found-title { font-size: 20px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+
+    .more-tracks-link {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--teal);
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      transition: color var(--transition);
+    }
+    .more-tracks-link:hover { color: var(--mint); }
+  </style>
+</head>
+<body>
+  <div id="nav-container"></div>
+
+  <main class="main-content">
+    <a href="javascript:history.back()" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </a>
+
+    <div id="artist-content">
+      <!-- Populated by JS -->
+    </div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function renderArtistPage(artist) {
+      const topTracks = artist.topTracks.map(id => getSong(id)).filter(Boolean);
+      const similarArtists = artist.similarArtists.map(id => getArtist(id)).filter(Boolean);
+
+      // All songs by this artist for the full track list
+      const allArtistSongs = SONGS.filter(s => s.artistId === artist.id);
+
+      const tracksToShow = topTracks.length ? topTracks : allArtistSongs.slice(0, 3);
+
+      document.title = `${artist.name} — Soundscout`;
+
+      return `
+        <!-- Hero -->
+        <div class="artist-hero" style="background:${artist.coverGradient}">
+          <div class="artist-hero-overlay"></div>
+          <div class="artist-hero-content">
+            <div class="artist-hero-avatar" style="background:${artist.avatarBg}">
+              ${artist.initials}
+            </div>
+            <div>
+              <h1 class="artist-hero-name">${artist.name}</h1>
+              <div class="artist-hero-genre">${artist.genre}</div>
+              <div class="follow-count">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" opacity="0.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                ${artist.monthlyListeners} monthly listeners · ${artist.followers} followers
+              </div>
+              <div class="artist-tags">
+                ${artist.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+              </div>
+              <div class="artist-hero-actions">
+                <button class="btn btn-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  Play All
+                </button>
+                <button class="btn btn-secondary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  Follow
+                </button>
+                <button class="btn btn-ghost">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                  Share
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="artist-bio-section">
+          <div class="artist-bio-title">About</div>
+          <p class="artist-bio-text">${artist.bio}</p>
+        </div>
+
+        <!-- Top Tracks -->
+        <div class="top-tracks-section">
+          <div class="top-tracks-title">Top Tracks</div>
+          <div class="track-list" id="top-tracks-list">
+            ${tracksToShow.map((s, i) => renderTrackItem(s, i)).join('')}
+          </div>
+          ${allArtistSongs.length > tracksToShow.length
+            ? `<a href="results.html?q=${encodeURIComponent(artist.name)}" class="more-tracks-link">View all ${allArtistSongs.length} tracks →</a>`
+            : ''}
+        </div>
+
+        <!-- Discography -->
+        <div class="albums-section section">
+          <div class="section-header">
+            <h2 class="section-title">Discography</h2>
+          </div>
+          <div class="grid-2" style="gap:12px">
+            ${artist.albums.map(album => `
+              <div class="album-card">
+                <div class="album-cover" style="background:${album.gradient}; display:flex;align-items:center;justify-content:center;">
+                  <span style="font-size:22px;opacity:0.2">♫</span>
+                </div>
+                <div class="album-info">
+                  <div class="album-name">${album.name}</div>
+                  <div class="album-meta">${album.year} · ${album.tracks} tracks</div>
+                </div>
+                <button class="icon-btn" title="Play album">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Similar Artists -->
+        ${similarArtists.length ? `
+        <div class="similar-section section">
+          <div class="section-header">
+            <h2 class="section-title">Similar Artists</h2>
+          </div>
+          <div class="scroll-row">
+            ${similarArtists.map(a => renderArtistCardSm(a)).join('')}
+          </div>
+        </div>` : ''}
+
+        <!-- More from this artist -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">More songs by ${artist.name}</h2>
+          </div>
+          <div class="grid-3">
+            ${allArtistSongs.map(s => renderSongCard(s)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotFound(id) {
+      return `
+        <div class="not-found">
+          <div class="not-found-icon">♪</div>
+          <div class="not-found-title">Artist not found</div>
+          <p style="font-size:14px;margin-bottom:20px">We couldn't find an artist with id "${id}"</p>
+          <a href="index.html" class="btn btn-primary">Back to Search</a>
+        </div>`;
+    }
+
+    const artistId = new URLSearchParams(location.search).get('id');
+    const artist = getArtist(artistId);
+    const container = document.getElementById('artist-content');
+
+    if (artist) {
+      container.innerHTML = renderArtistPage(artist);
+    } else {
+      container.innerHTML = renderNotFound(artistId || '');
+    }
+  </script>
+</body>
+</html>
